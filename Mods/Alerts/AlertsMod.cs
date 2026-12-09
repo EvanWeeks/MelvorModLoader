@@ -312,7 +312,12 @@ public class AlertsMod : IMod
     {
         _ctx.Log($"Alert: {title}. {body}");
         if (Options.System) _notifier.Show(title, body);
-        if (Options.Banner) (_banner ??= new Banner(_ctx.Tree)).Show(title, body);
+        if (Options.Banner)
+        {
+            _banner ??= new Banner(_ctx.Tree);
+            _banner.Place = Options.BannerPlace;
+            _banner.Show(title, body, Options.BannerSeconds);
+        }
         if (Options.Flash)
         {
             try { DisplayServer.WindowRequestAttention(); } catch { }

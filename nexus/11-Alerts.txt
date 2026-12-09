@@ -47,7 +47,7 @@ Each alert goes off [b]once[/b] or [b]every time[/b]. Alerts are kept per charac
 [*][b]Linux and Steam Deck[/b]: the desktop's own notifications through the standard freedesktop service, so KDE Plasma, GNOME, XFCE, Cinnamon, dunst, mako, swaync and others all show them in their own style. Works with the native Linux version of the game.
 [*][b]Windows[/b]: a Windows notification with the system sound.
 [/list]
-[*][b]In-game banner[/b] under the top bar (click it to close)
+[*][b]In-game banner[/b]: top right, top centre, top left or bottom left next to the menu, or bottom centre above the status bar (never bottom right, where the game shows its loot). You choose how long it stays (5 seconds to 1 minute, or until you click it)
 [*][b]Flashing taskbar entry[/b]
 [/list]
 Each can be switched off. [b]Send a test alert[/b] in the window shows all three.

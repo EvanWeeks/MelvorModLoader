@@ -30,6 +30,17 @@ public sealed class AlertsWindow
     readonly Button _repeat = new() { Text = "Once", ToggleMode = true, TooltipText = "Once: the alert goes off one time. Every time: it goes off again each time the condition is met." };
     readonly VBoxContainer _list = new();
     readonly Label _how = Look.Label("", Look.Muted);
+    readonly OptionButton _bannerFor = new(), _bannerAt = new();
+    // no bottom right: the game's loot notifications show there
+    static readonly (BannerPlace Place, string Text)[] Places =
+    {
+        (BannerPlace.TopRight, "top right"), (BannerPlace.TopCenter, "top centre"), (BannerPlace.TopLeft, "top left (next to the menu)"),
+        (BannerPlace.BottomLeft, "bottom left (next to the menu)"), (BannerPlace.BottomCenter, "bottom centre (above the status bar)"),
+    };
+    static readonly (int Seconds, string Text)[] Lifetimes =
+    {
+        (5, "5 seconds"), (10, "10 seconds"), (20, "20 seconds"), (30, "30 seconds"), (60, "1 minute"), (0, "until I click it"),
+    };
     readonly List<(Rule Rule, Label Status, bool Done)> _rows = new();
     readonly List<string> _skillIds = new();
     readonly List<Item> _matchItems = new();
@@ -173,6 +184,31 @@ public sealed class AlertsWindow
         test.Pressed += () => _mod.Notify("Test alert", "If you can see this, alerts from Melvor Idle 2 work.");
         toggles.AddChild(test);
         showCard.AddChild(toggles);
+
+        var stays = new HBoxContainer();
+        stays.AddThemeConstantOverride("separation", 8);
+        stays.AddChild(Look.Label("The in-game banner stays", Look.Text));
+        foreach (var (_, text) in Lifetimes) _bannerFor.AddItem(text);
+        int chosen = Array.FindIndex(Lifetimes, l => l.Seconds == _mod.Options.BannerSeconds);
+        if (chosen < 0)
+        {
+            // a number written into alerts.json by hand: shown as one more choice
+            _bannerFor.AddItem($"{_mod.Options.BannerSeconds} seconds");
+            chosen = Lifetimes.Length;
+        }
+        _bannerFor.Selected = chosen;
+        _bannerFor.ItemSelected += i =>
+        {
+            if (i < Lifetimes.Length) _mod.Options.BannerSeconds = Lifetimes[i].Seconds;
+            _mod.SaveOptions();
+        };
+        stays.AddChild(_bannerFor);
+        stays.AddChild(Look.Label("at the", Look.Text));
+        foreach (var (_, text) in Places) _bannerAt.AddItem(text);
+        _bannerAt.Selected = Math.Max(Array.FindIndex(Places, p => p.Place == _mod.Options.BannerPlace), 0);
+        _bannerAt.ItemSelected += i => { _mod.Options.BannerPlace = Places[i].Place; _mod.SaveOptions(); };
+        stays.AddChild(_bannerAt);
+        showCard.AddChild(stays);
         _how.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         showCard.AddChild(_how);
 
@@ -236,7 +272,7 @@ public sealed class AlertsWindow
         bool pressed = down && !_escapeDown;
         _escapeDown = down;
         if (!pressed || !Visible) return;
-        if (_kind.GetPopup().Visible || _skill.GetPopup().Visible) return;
+        if (_kind.GetPopup().Visible || _skill.GetPopup().Visible || _bannerFor.GetPopup().Visible || _bannerAt.GetPopup().Visible) return;
         Hide();
     }
 

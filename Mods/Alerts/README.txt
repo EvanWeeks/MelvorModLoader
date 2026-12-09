@@ -27,7 +27,9 @@ HOW ALERTS SHOW
     Linux and Steam Deck: the desktop's own notifications (KDE Plasma, GNOME, XFCE,
       Cinnamon, dunst, mako, swaync, ...), through the standard freedesktop service.
     Windows: a Windows notification (toast) with the system sound.
-- In-game banner under the top bar (click it to close).
+- In-game banner, top right by default (or top centre, top left or bottom left next to
+  the menu, or bottom centre above the status bar). It stays 5 seconds (or 10 s to
+  1 minute, or until you click it) and fades out. You choose both in the window.
 - Flashing taskbar entry.
 Each can be switched off in the window. "Send a test alert" shows all three.
 

@@ -56,6 +56,10 @@ public sealed class Options
     public bool System { get; set; } = true;
     /// <summary>A banner inside the game.</summary>
     public bool Banner { get; set; } = true;
+    /// <summary>How long a banner stays, in seconds; 0 = until it is clicked.</summary>
+    public int BannerSeconds { get; set; } = 5;
+    /// <summary>Where the banner shows.</summary>
+    public BannerPlace BannerPlace { get; set; } = BannerPlace.TopRight;
     /// <summary>Flash the game's taskbar entry.</summary>
     public bool Flash { get; set; } = true;
 }
