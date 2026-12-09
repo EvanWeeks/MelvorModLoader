@@ -2,7 +2,7 @@
 
 **Wiki: [falorfrozen-cmd.github.io/MelvorModLoader](https://falorfrozen-cmd.github.io/MelvorModLoader/)** - installing mods, writing your own, the full API, tested recipes.
 
-An unofficial mod loader for **Melvor Idle 2** (Steam, Windows), plus the mods built on it.
+An unofficial mod loader for **Melvor Idle 2** (Steam, Windows and native Linux), plus the mods built on it.
 
 The loader lets the game load C# mods from a `mods` folder. It changes none of the game's own files, ships no `.exe` and no script, and is removed by deleting two items.
 
@@ -81,6 +81,19 @@ You need the game installed and the .NET 10 SDK. The projects reference the game
 ```
 
 Then run `dotnet build -c Release` in `Loader` or in any mod folder. Mods need the loader installed first, because they reference `MelvorModLoader.dll` in the game folder.
+
+The repository does not have to sit in the game folder: `Directory.Build.props` also finds Steam's default library, and `-p:GameDir="<game folder>"` points the build anywhere else. It picks the Windows game's `data_..._windows_x86_64` folders or the native Linux game's `data_..._linuxbsd_x86_64` folders, whichever are there.
+
+### Linux and Steam Deck (native game)
+
+The loader builds for the OS you build on (`win-x64` or `linux-x64`; `-r` picks the other one). On Linux, with the .NET 10 SDK installed:
+
+```
+Dev/install-linux.sh                        # the loader: override.cfg and data_MelvorModLoader_linuxbsd_x86_64
+Dev/install-linux.sh CheatMenu ActionQueue  # the loader and these mods
+```
+
+`GAME_DIR=<game folder>` points it at another Steam library. The release zip for Linux comes from `Dev/package.ps1 -Mod MelvorModLoader -Platform linux`.
 
 No game files are included here, and none may be added.
 

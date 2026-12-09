@@ -2,11 +2,12 @@
 #   powershell -File Dev\package.ps1 -Mod OneStyle
 #   powershell -File Dev\package.ps1 -Mod BulkSell
 #   powershell -File Dev\package.ps1 -Mod MelvorModLoader     (the loader itself: override.cfg, README.txt, its folder)
+#   powershell -File Dev\package.ps1 -Mod MelvorModLoader -Platform linux   (the same for the native Linux game / Steam Deck)
 # The zip has the game folder's own layout (mods\<Mod>\...), so a player extracts it into the game folder.
 # Nothing personal can get in: only the DLL, README.txt and the folders named in $extra are taken, from the SOURCE tree
 # (never from the installed mods folder, where the player's own settings and progress files live).
 # After writing the zip it is opened again and checked against the list; the script fails when anything differs.
-param([Parameter(Mandatory)][string]$Mod)
+param([Parameter(Mandatory)][string]$Mod, [ValidateSet('windows', 'linux')][string]$Platform = 'windows')
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -30,28 +31,34 @@ if ($Mod -eq 'MelvorModLoader') {
     $proj = Join-Path $src 'Loader'
     [xml]$csproj = Get-Content (Join-Path $proj 'MelvorModLoader.csproj')
     $version = ($csproj.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ } | Select-Object -First 1)
-    $build = Join-Path $env:TEMP 'pkg-build-MelvorModLoader'
-    $stage = Join-Path $env:TEMP 'pkg-stage-MelvorModLoader'
+    # The runtime and the folder's name differ by platform: Godot looks for data_<assembly>_<platform>_x86_64, and the
+    # native Linux game calls its platform "linuxbsd". The loader's own DLL is the same on both.
+    $tmp = [IO.Path]::GetTempPath()
+    $rid = @{ windows = 'win-x64'; linux = 'linux-x64' }[$Platform]
+    $build = Join-Path $tmp "pkg-build-MelvorModLoader-$Platform"
+    $stage = Join-Path $tmp "pkg-stage-MelvorModLoader-$Platform"
     foreach ($d in $build, $stage) { if (Test-Path $d) { Remove-Item -Recurse -Force $d } }
-    $out = & dotnet build $proj -c Release -o $build 2>&1
+    $out = & dotnet build $proj -c Release -r $rid -o $build 2>&1
     if ($LASTEXITCODE -ne 0) { $out | Select-String 'error' | Select-Object -First 10 | ForEach-Object { $_.Line }; throw 'the build of the loader failed' }
     $warnings = @($out | Select-String -Pattern 'warning CS').Count
-    $folder = 'data_MelvorModLoader_windows_x86_64'
+    $folder = @{ windows = 'data_MelvorModLoader_windows_x86_64'; linux = 'data_MelvorModLoader_linuxbsd_x86_64' }[$Platform]
     New-Item -ItemType Directory -Force (Join-Path $stage $folder) | Out-Null
-    # no program and no debug file ships (the README says so): createdump.exe is part of the runtime but not needed
-    $files = @(Get-ChildItem $build -File | Where-Object { $_.Extension -notin '.exe', '.pdb' })
+    # no program and no debug file ships (the README says so): createdump(.exe) is part of the runtime but not needed
+    $files = @(Get-ChildItem $build -File | Where-Object { $_.Extension -notin '.exe', '.pdb' -and $_.Name -ne 'createdump' })
     foreach ($f in $files) { Copy-Item $f.FullName (Join-Path $stage $folder) }
     [IO.File]::WriteAllText((Join-Path $stage 'override.cfg'), "[dotnet]`n`nproject/assembly_name=`"MelvorModLoader`"`n", (New-Object Text.UTF8Encoding $false))
     Copy-Item (Join-Path $src 'README.txt') $stage
     $readme = Get-Content (Join-Path $stage 'README.txt') -TotalCount 3
     if (-not ($readme -join ' ').Contains($version)) { throw "README.txt does not name version $version in its first lines" }
     $expected = @('override.cfg', 'README.txt') + @($files | ForEach-Object { "$folder/" + $_.Name })
-    foreach ($must in 'MelvorModLoader.dll', 'MelvorModLoader.runtimeconfig.json', 'MelvorModLoader.deps.json', 'coreclr.dll', 'hostfxr.dll', 'System.Private.CoreLib.dll') {
+    $native = @{ windows = 'coreclr.dll', 'hostfxr.dll', 'hostpolicy.dll'; linux = 'libcoreclr.so', 'libhostfxr.so', 'libhostpolicy.so' }[$Platform]
+    foreach ($must in @('MelvorModLoader.dll', 'MelvorModLoader.runtimeconfig.json', 'MelvorModLoader.deps.json', 'System.Private.CoreLib.dll') + $native) {
         if ($expected -notcontains "$folder/$must") { throw "the loader build has no $must" }
     }
     $dist = Join-Path $src 'dist'
     New-Item -ItemType Directory -Force $dist | Out-Null
-    $zip = Join-Path $dist "MelvorModLoader-$version.zip"
+    $suffix = @{ windows = ''; linux = '-linux' }[$Platform]
+    $zip = Join-Path $dist "MelvorModLoader-$version$suffix.zip"
     if (Test-Path $zip) { Remove-Item $zip }
     New-Package $stage $zip
     $archive = [IO.Compression.ZipFile]::OpenRead($zip)
@@ -65,7 +72,7 @@ if ($Mod -eq 'MelvorModLoader') {
         throw "package check failed. missing: $($missing -join ', '); unexpected: $($unexpected -join ', '); must never ship: $($banned -join ', ')"
     }
     # what changed against the last package of the loader, by file name (a new runtime file is worth a look)
-    $last = Get-ChildItem $dist -Filter 'MelvorModLoader-0*.zip' | Where-Object { $_.FullName -ne $zip } | Sort-Object Name | Select-Object -Last 1
+    $last = Get-ChildItem $dist -Filter "MelvorModLoader-0*$suffix.zip" | Where-Object { $_.FullName -ne $zip -and ($suffix -or $_.Name -notlike '*-linux.zip') } | Sort-Object Name | Select-Object -Last 1
     if ($last) {
         $a = [IO.Compression.ZipFile]::OpenRead($last.FullName)
         try { $before = @($a.Entries | ForEach-Object { $_.FullName }) } finally { $a.Dispose() }
@@ -97,8 +104,8 @@ $never = 'language.txt', 'elites-progress.json', 'onestyle.json', 'bulksell.json
 $version = ($csproj.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ } | Select-Object -First 1)
 if (-not $version) { throw "no <Version> in $Mod.csproj" }
 
-$build = Join-Path $env:TEMP "pkg-build-$Mod"
-$stage = Join-Path $env:TEMP "pkg-stage-$Mod"
+$build = Join-Path ([IO.Path]::GetTempPath()) "pkg-build-$Mod"
+$stage = Join-Path ([IO.Path]::GetTempPath()) "pkg-stage-$Mod"
 foreach ($d in $build, $stage) { if (Test-Path $d) { Remove-Item -Recurse -Force $d } }
 $out = & dotnet build $proj -c Release -o $build 2>&1
 if ($LASTEXITCODE -ne 0) { $out | Select-String 'error' | Select-Object -First 10 | ForEach-Object { $_.Line }; throw "the build of $Mod failed" }

@@ -84,12 +84,17 @@ check in the game that looks for mods. Still, if you share saves or compare prog
 about cheat mods.
 
 **Does it work on Mac, Linux or Steam Deck?**
-The loader is built for the Windows version of the game. The native Linux version cannot start it and says
-".NET assemblies not found". On Linux and Steam Deck, run the Windows version through Proton: back up your
-saves, then in Steam right-click Melvor Idle 2 > Properties > Compatibility and tick "Force the use of a
-specific Steam Play compatibility tool". Put the loader's files next to `Melvor2.exe` as usual. To go back,
-untick it again and delete `override.cfg`. We have not tested Proton ourselves; tell us on Discord how it
-goes. There is no Mac version of the loader.
+The native Linux version of the game needs the Linux build of the loader: its folder is
+`data_MelvorModLoader_linuxbsd_x86_64` and goes next to `MelvorIdle2.x86_64`, with `override.cfg`. With only
+the Windows build (`data_MelvorModLoader_windows_x86_64`) the game says ".NET assemblies not found". To build
+and install the Linux loader from the [source](https://github.com/falorfrozen-cmd/MelvorModLoader), install
+the .NET 10 SDK and run `Dev/install-linux.sh` (add mod names to build those too, e.g.
+`Dev/install-linux.sh CheatMenu`). Mods themselves are the same files on Windows and Linux.
+
+You can also run the Windows version through Proton with the Windows build: back up your saves, then in
+Steam right-click Melvor Idle 2 > Properties > Compatibility and tick "Force the use of a specific Steam Play
+compatibility tool". Put the loader's files next to `Melvor2.exe` as usual. To go back, untick it again and
+delete `override.cfg`. There is no Mac version of the loader.
 
 **Where do I ask for help?**
 On [Discord](https://discord.gg/q6aexZZSAf) or in the Posts tab of the mod's Nexus page. Attach

@@ -14,7 +14,11 @@
     <Copyright>Copyright (c) 2026 falorfrozen. See LICENSE.</Copyright>
     <Nullable>enable</Nullable>
     <!-- Ships its own .NET runtime so the loader folder works by plain copy (no junction, no installer). -->
-    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <!-- win-x64 for the Windows game, linux-x64 for the native Linux game (Linux, Steam Deck). Defaults to the system
+         that builds; pass -r linux-x64 or -r win-x64 to build the other one. Godot looks for the loader's folder by
+         platform: data_MelvorModLoader_windows_x86_64 or data_MelvorModLoader_linuxbsd_x86_64. -->
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('Linux'))">linux-x64</RuntimeIdentifier>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
     <!-- Same runtime patch version the game ships with. -->
     <RuntimeFrameworkVersion>10.0.15</RuntimeFrameworkVersion>
@@ -22,7 +26,6 @@
     <GenerateRuntimeConfigurationFiles>true</GenerateRuntimeConfigurationFiles>
     <DebugType>none</DebugType>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
-    <GameData>..\..\data_GamesByMalcs.Melvor2_windows_x86_64</GameData>
   </PropertyGroup>
   <ItemGroup>
     <!-- Compile-time only: at runtime these are loaded from the game's own folder. -->

@@ -95,13 +95,14 @@ One broken mod does not stop the others: it is reported in the log and skipped.
 A mod that holds a frame up for more than a quarter second is named in the log
 ("Slow frame").
 
-Linux and Steam Deck: the loader is made for the Windows version of the game.
-The native Linux version cannot start it and says ".NET assemblies not found".
-Run the Windows version through Proton instead: back up your saves, then in
-Steam right-click Melvor Idle 2 > Properties > Compatibility and tick "Force the
-use of a specific Steam Play compatibility tool". Put the loader's files next to
-Melvor2.exe as usual. To go back, untick it again and delete "override.cfg".
-We have not tested Proton ourselves yet.
+Linux and Steam Deck: the native Linux version of the game needs the Linux
+build of the loader. Its folder is "data_MelvorModLoader_linuxbsd_x86_64" and
+it goes next to "MelvorIdle2.x86_64", together with "override.cfg". The Windows
+build ("..._windows_x86_64") cannot start there: the game says ".NET assemblies
+not found". From the source, "Dev/install-linux.sh" builds and installs it.
+Mods are the same files on Windows and Linux.
+(The Windows version of the game through Proton, with the Windows build of the
+loader, works too.)
 
 
 HOW IT WORKS

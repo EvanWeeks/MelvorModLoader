@@ -1,0 +1,26 @@
+<Project>
+  <!-- Where the game and its DLLs are, for every project in this repository, on Windows and on Linux.
+
+       GameDir  the game folder. Found in this order:
+                  1. -p:GameDir="..." on the command line, or a GameDir environment variable;
+                  2. the folder above this repository, when it is cloned into the game folder as MelvorModLoader_src;
+                  3. Steam's default library: C:\Program Files (x86)\Steam\steamapps\common\Melvor Idle 2 on Windows,
+                     ~/.local/share/Steam/steamapps/common/Melvor Idle 2 on Linux.
+       GameData the game's own data folder (GodotSharp.dll, GamesByMalcs.Melvor2.dll). The Windows game names it
+                data_GamesByMalcs.Melvor2_windows_x86_64, the native Linux game data_GamesByMalcs.Melvor2_linuxbsd_x86_64.
+                The managed DLLs in either one are the same to compile against.
+       LoaderDir the installed loader's folder (MelvorModLoader.dll), the one for the same platform as GameData. -->
+  <PropertyGroup>
+    <_MmlRepoParent>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))</_MmlRepoParent>
+    <GameDir Condition="'$(GameDir)' == '' and (Exists('$(_MmlRepoParent)/data_GamesByMalcs.Melvor2_windows_x86_64') or Exists('$(_MmlRepoParent)/data_GamesByMalcs.Melvor2_linuxbsd_x86_64'))">$(_MmlRepoParent)</GameDir>
+    <GameDir Condition="'$(GameDir)' == '' and $([MSBuild]::IsOSPlatform('Linux'))">$(HOME)/.local/share/Steam/steamapps/common/Melvor Idle 2</GameDir>
+    <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Melvor Idle 2</GameDir>
+    <GameDir>$(GameDir.TrimEnd('/').TrimEnd('\'))</GameDir>
+
+    <!-- windows or linuxbsd: the Godot platform name in the data folders' names -->
+    <GamePlatform Condition="'$(GamePlatform)' == '' and Exists('$(GameDir)/data_GamesByMalcs.Melvor2_linuxbsd_x86_64')">linuxbsd</GamePlatform>
+    <GamePlatform Condition="'$(GamePlatform)' == ''">windows</GamePlatform>
+    <GameData Condition="'$(GameData)' == ''">$(GameDir)/data_GamesByMalcs.Melvor2_$(GamePlatform)_x86_64</GameData>
+    <LoaderDir Condition="'$(LoaderDir)' == ''">$(GameDir)/data_MelvorModLoader_$(GamePlatform)_x86_64</LoaderDir>
+  </PropertyGroup>
+</Project>
