@@ -12,7 +12,7 @@ SUMMARY (Brief overview):
 A desktop notification when something happens in the game: a skill reaches a level, the bank has enough (or is running low) of an item, you gained or used up so many, or your action stopped. Native notifications on Linux and Steam Deck (KDE, GNOME and others) and on Windows.
 
 REQUIREMENTS:
-Melvor Mod Loader 0.2.0 or later (link the loader's mod page)
+Melvor Mod Loader 0.2.0 or later: https://www.nexusmods.com/melvoridle2/mods/2
 
 FILE TO UPLOAD:
 MAIN FILE:  dist/Alerts-0.1.0.zip   (name: Alerts, version 0.1.0)
@@ -54,7 +54,7 @@ Each can be switched off. [b]Send a test alert[/b] in the window shows all three
 
 [size=4][b]How to use[/b][/size]
 [list=1]
-[*]Install [url=LINK-TO-THE-LOADER]Melvor Mod Loader[/url].
+[*]Install [url=https://www.nexusmods.com/melvoridle2/mods/2]Melvor Mod Loader[/url].
 [*]Extract the zip into the game folder, so the mod ends up in [i]mods/Alerts/[/i].
 [*]Open a character and press [b]F4[/b] (or open [b]Alerts[/b] from the loader's Mods menu, F1). The key can be changed in the Mods menu.
 [*]Pick what to be alerted about, press [b]Add alert[/b], and press [b]Send a test alert[/b] once to see that notifications reach you.
