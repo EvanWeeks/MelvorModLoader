@@ -27,7 +27,7 @@ DESCRIPTION - copy everything below the line as it is
 ------------------------------------------------------------------------------------------
 [size=5][b]Alerts[/b][/size]
 
-Let the game run and do something else: Alerts tells you when it needs you. Set a condition, and when it is met you get your desktop's own notification, with its sound, even when the game is behind other windows.
+Let the game run and go do something else: Alerts tells you when the game needs your input. Set a condition, and when it is met you get your desktop's own notification, with its sound, even when the game is behind other windows.
 
 [size=4][b]What you can be alerted about[/b][/size]
 [list]
