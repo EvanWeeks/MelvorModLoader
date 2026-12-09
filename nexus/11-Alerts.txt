@@ -1,0 +1,72 @@
+==========================================================================================
+ALERTS  -  NEXUS MODS PAGE
+==========================================================================================
+
+NAME:
+Alerts
+
+CATEGORY:
+Utilities
+
+SUMMARY (Brief overview):
+A desktop notification when something happens in the game: a skill reaches a level, the bank has enough (or is running low) of an item, you gained or used up so many, or your action stopped. Native notifications on Linux and Steam Deck (KDE, GNOME and others) and on Windows.
+
+REQUIREMENTS:
+Melvor Mod Loader 0.2.0 or later (link the loader's mod page)
+
+FILE TO UPLOAD:
+MAIN FILE:  dist/Alerts-0.1.0.zip   (name: Alerts, version 0.1.0)
+
+CHANGELOG:
+0.1.0
+- First version: six kinds of alerts, desktop notifications on Linux and Windows, an in-game banner and a flashing taskbar entry
+- Tested on game version 0.11.8 with Melvor Mod Loader 0.3.1 (Linux, KDE Plasma 6)
+
+------------------------------------------------------------------------------------------
+DESCRIPTION - copy everything below the line as it is
+------------------------------------------------------------------------------------------
+[size=5][b]Alerts[/b][/size]
+
+Let the game run and do something else: Alerts tells you when it needs you. Set a condition, and when it is met you get your desktop's own notification, with its sound, even when the game is behind other windows.
+
+[size=4][b]What you can be alerted about[/b][/size]
+[list]
+[*][b]A skill reaches a level[/b]: "Woodcutting reaches level 50"
+[*][b]The bank has at least ... of an item[/b]: "At least 5,000 Oak Logs in the bank"
+[*][b]The bank is down to ... of an item[/b]: the logs a fire needs, the food a fight eats, the bars a recipe uses (0 = none left)
+[*][b]Gain ... of an item[/b]: counted from the moment you add the alert
+[*][b]Use up ... of an item[/b]: everything that leaves the bank: used in a recipe, eaten, sold, equipped
+[*][b]Nothing is running any more[/b]: your action stopped (out of materials, the game's own stop condition, a lost fight)
+[/list]
+Each alert goes off [b]once[/b] or [b]every time[/b]. Alerts are kept per character and also count offline progress: what happened while the game was closed goes off when you come back.
+
+[size=4][b]How alerts show[/b][/size]
+[list]
+[*][b]Desktop notification[/b]
+[list]
+[*][b]Linux and Steam Deck[/b]: the desktop's own notifications through the standard freedesktop service, so KDE Plasma, GNOME, XFCE, Cinnamon, dunst, mako, swaync and others all show them in their own style. Works with the native Linux version of the game.
+[*][b]Windows[/b]: a Windows notification with the system sound.
+[/list]
+[*][b]In-game banner[/b] under the top bar (click it to close)
+[*][b]Flashing taskbar entry[/b]
+[/list]
+Each can be switched off. [b]Send a test alert[/b] in the window shows all three.
+
+[size=4][b]How to use[/b][/size]
+[list=1]
+[*]Install [url=LINK-TO-THE-LOADER]Melvor Mod Loader[/url].
+[*]Extract the zip into the game folder, so the mod ends up in [i]mods/Alerts/[/i].
+[*]Open a character and press [b]F4[/b] (or open [b]Alerts[/b] from the loader's Mods menu, F1). The key can be changed in the Mods menu.
+[*]Pick what to be alerted about, press [b]Add alert[/b], and press [b]Send a test alert[/b] once to see that notifications reach you.
+[/list]
+
+[size=4][b]Good to know[/b][/size]
+[list]
+[*]An alert goes off when its condition [i]becomes[/i] true. One that is already true when you add it waits until it is not (the window says so).
+[*]Linux needs a running notification service, which every desktop has. On a bare window manager, start one such as dunst or mako.
+[*][b]Windows: not yet tested by me[/b] (I play on Linux). Please tell me in the Posts tab whether the notification shows for you. The in-game banner and the taskbar flash work either way.
+[*]Changes nothing in your game and writes nothing into your save. Your alerts are kept in [i]mods/Alerts/alerts.json[/i]. Delete the folder to remove the mod.
+[*]Includes Tmds.DBus.Protocol (MIT license) to talk to the Linux desktop's notifications. See THIRD-PARTY-NOTICES.txt.
+[/list]
+
+Not affiliated with Games by Malcs or Jagex.

@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Alerts</AssemblyName>
+    <RootNamespace>Alerts</RootNamespace>
+    <Version>0.1.0</Version>
+    <Product>Melvor Idle 2 Alerts</Product>
+    <AssemblyTitle>Alerts</AssemblyTitle>
+    <Description>Desktop notifications when a goal is met: a skill level, a bank count, items gained or used up, an action that stops (requires Melvor Mod Loader).</Description>
+    <Authors>weeks</Authors>
+    <Company>weeks</Company>
+    <Copyright>Copyright (c) 2026 weeks</Copyright>
+    <Nullable>enable</Nullable>
+    <DebugType>none</DebugType>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <!-- copies Tmds.DBus.Protocol.dll (Linux notifications) next to the mod; System.IO.Pipelines comes with the game -->
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="MelvorModLoader"><HintPath>$(LoaderDir)\MelvorModLoader.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="GodotSharp"><HintPath>$(GameData)\GodotSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="GamesByMalcs.Melvor2"><HintPath>$(GameData)\GamesByMalcs.Melvor2.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Tmds.DBus.Protocol" Version="0.95.2" />
+  </ItemGroup>
+</Project>

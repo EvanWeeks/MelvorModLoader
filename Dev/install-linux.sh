@@ -51,8 +51,9 @@ for mod in "$@"; do
     dotnet build "$proj" -c Release -p:GameDir="$game" -o "$build/$mod" -nologo -v quiet
     dest="$game/mods/$mod"
     mkdir -p "$dest"
-    # the DLL, its README and its data folders; a player's own settings in the mods folder are left alone
-    cp "$build/$mod/$mod.dll" "$proj/README.txt" "$dest/"
+    # the DLLs (the mod's own and any library it ships, e.g. Alerts' Tmds.DBus.Protocol.dll), its README and its data
+    # folders; a player's own settings in the mods folder are left alone
+    cp "$build/$mod/"*.dll "$proj/README.txt" "$dest/"
     for extra in data art lang; do
         [[ -d "$proj/$extra" ]] && cp -r "$proj/$extra" "$dest/"
     done
